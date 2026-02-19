@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Health AI - Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-animation"></div>
+    <div class="container">
+        <header>
+            <h1>HeartAI Predictive Assistant</h1>
+            <p>Advanced machine learning analysis for cardiovascular risk assessment.</p>
+        </header>
+
+        <main>
+            <form id="predictionForm" class="glass-form">
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="age">Age (Years)</label>
+                        <input type="number" id="age" name="age" required placeholder="e.g. 45">
+                    </div>
+                    <div class="input-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender" name="gender" required>
+                            <option value="1">Female</option>
+                            <option value="2">Male</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="height">Height (cm)</label>
+                        <input type="number" id="height" name="height" required placeholder="e.g. 170">
+                    </div>
+                    <div class="input-group">
+                        <label for="weight">Weight (kg)</label>
+                        <input type="number" step="0.1" id="weight" name="weight" required placeholder="e.g. 70">
+                    </div>
+                    <div class="input-group">
+                        <label for="ap_hi">Systolic BP (ap_hi)</label>
+                        <input type="number" id="ap_hi" name="ap_hi" required placeholder="e.g. 120">
+                    </div>
+                    <div class="input-group">
+                        <label for="ap_lo">Diastolic BP (ap_lo)</label>
+                        <input type="number" id="ap_lo" name="ap_lo" required placeholder="e.g. 80">
+                    </div>
+                    <div class="input-group">
+                        <label for="cholesterol">Cholesterol Level</label>
+                        <select id="cholesterol" name="cholesterol" required>
+                            <option value="1">Normal</option>
+                            <option value="2">Above Normal</option>
+                            <option value="3">Well Above Normal</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="gluc">Glucose Level</label>
+                        <select id="gluc" name="gluc" required>
+                            <option value="1">Normal</option>
+                            <option value="2">Above Normal</option>
+                            <option value="3">Well Above Normal</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="smoke">Smoking Habit</label>
+                        <select id="smoke" name="smoke" required>
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="alco">Alcohol Intake</label>
+                        <select id="alco" name="alco" required>
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+                    <div class="input-group full-width">
+                        <label for="active">Physical Activity</label>
+                        <select id="active" name="active" required>
+                            <option value="1">Active</option>
+                            <option value="0">Sedentary</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" id="submitBtn">Analyze Risk Profile</button>
+            </form>
+
+            <div id="resultCard" class="result-card hidden">
+                <div class="result-content">
+                    <h2 id="resultTitle">Analysis Complete</h2>
+                    <div class="gauge-container">
+                        <div class="probability-circle">
+                            <span id="probabilityText">0%</span>
+                            <small>Risk Level</small>
+                        </div>
+                    </div>
+                    <p id="resultText"></p>
+                    <button onclick="resetForm()" class="btn-secondary">New Analysis</button>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>&copy; 2026 AI Health Labs. For educational purposes only.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.innerText = 'Processing...';
+            btn.disabled = true;
+
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+
+                const card = document.getElementById('resultCard');
+                const form = document.getElementById('predictionForm');
+                const probText = document.getElementById('probabilityText');
+                const resText = document.getElementById('resultText');
+
+                card.classList.remove('hidden');
+                form.classList.add('hidden');
+                
+                probText.innerText = result.probability + '%';
+                resText.innerText = result.prediction;
+                
+                if(result.status === 1) {
+                    card.classList.add('danger');
+                    card.classList.remove('healthy');
+                } else {
+                    card.classList.add('healthy');
+                    card.classList.remove('danger');
+                }
+            } catch (error) {
+                alert('Connection Error. Please check backend.');
+            } finally {
+                btn.innerText = 'Analyze Risk Profile';
+                btn.disabled = false;
+            }
+        });
+
+        function resetForm() {
+            document.getElementById('resultCard').classList.add('hidden');
+            document.getElementById('predictionForm').classList.remove('hidden');
+            document.getElementById('predictionForm').reset();
+        }
+    </script>
+</body>
+</html>
